@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Εκφράσεις με τη λέξη ΓΗ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --earth: #6B4226;
+    --sky: #4A90D9;
+    --grass: #5BBF5A;
+    --sun: #F5C842;
+    --cloud: #EEF6FF;
+    --correct: #5BBF5A;
+    --wrong: #E05A5A;
+    --bg: #FDF6EC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--sky) 0%, #2c6fad 100%);
+    padding: 18px 20px 14px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 30px;
+    background: var(--bg);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #fff;
+    letter-spacing: 1px;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.2);
+  }
+
+  header p.subtitle {
+    color: rgba(255,255,255,0.88);
+    font-size: 0.95rem;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .scorebar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 24px 0 10px;
+    flex-wrap: wrap;
+  }
+
+  .score-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 10px 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    text-align: center;
+    min-width: 110px;
+  }
+
+  .score-box .label { font-size: 0.75rem; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .score-box .value { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: var(--earth); }
+
+  #progress-wrap {
+    width: 90%;
+    max-width: 600px;
+    background: #e5ddd0;
+    border-radius: 20px;
+    height: 10px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--grass), var(--sun));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  #game-area {
+    width: 90%;
+    max-width: 620px;
+    background: #fff;
+    border-radius: 24px;
+    padding: 30px 28px 24px;
+    box-shadow: 0 6px 24px rgba(107,66,38,0.12);
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .question-num {
+    font-size: 0.8rem;
+    color: #aaa;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .phrase {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #2d2d2d;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .phrase .blank {
+    display: inline-block;
+    min-width: 90px;
+    border-bottom: 3px solid var(--earth);
+    padding: 2px 8px;
+    color: var(--earth);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    background: #FDF6EC;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .meaning-box {
+    background: var(--cloud);
+    border-left: 4px solid var(--sky);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    font-size: 0.95rem;
+    color: #444;
+    font-weight: 600;
+  }
+
+  .meaning-box span.tag {
+    font-size: 0.72rem;
+    background: var(--sky);
+    color: #fff;
+    border-radius: 20px;
+    padding: 1px 8px;
+    margin-right: 6px;
+    vertical-align: middle;
+    font-weight: 700;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .opt-btn {
+    background: #F7F0E8;
+    border: 2.5px solid #ddd0be;
+    border-radius: 14px;
+    padding: 13px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #3a3a3a;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: #FFF3D6;
+    border-color: var(--sun);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245,200,66,0.25);
+  }
+
+  .opt-btn.correct {
+    background: #E6F9E6;
+    border-color: var(--correct);
+    color: #2a7a2a;
+  }
+
+  .opt-btn.wrong {
+    background: #FDEAEA;
+    border-color: var(--wrong);
+    color: #9a2222;
+  }
+
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  #feedback {
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 8px;
+    transition: all 0.3s;
+    opacity: 0;
+  }
+
+  #feedback.show { opacity: 1; }
+  #feedback.correct { background: #E6F9E6; color: #2a7a2a; }
+  #feedback.wrong { background: #FDEAEA; color: #9a2222; }
+
+  #next-btn {
+    display: none;
+    width: 100%;
+    margin-top: 14px;
+    background: linear-gradient(135deg, var(--earth), #8B5A34);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(107,66,38,0.25);
+    transition: all 0.18s;
+  }
+
+  #next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(107,66,38,0.3); }
+
+  /* END SCREEN */
+  #end-screen {
+    display: none;
+    width: 90%;
+    max-width: 620px;
+    background: #fff;
+    border-radius: 24px;
+    padding: 40px 30px;
+    box-shadow: 0 6px 24px rgba(107,66,38,0.12);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  #end-screen .trophy { font-size: 4rem; margin-bottom: 12px; }
+  #end-screen h2 { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: var(--earth); margin-bottom: 8px; }
+  #end-screen p { color: #666; font-size: 1rem; margin-bottom: 20px; }
+  #end-screen .final-score { font-family: 'Fredoka One', cursive; font-size: 3rem; color: var(--sky); margin: 10px 0; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--sky), #2c6fad);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 36px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(74,144,217,0.3);
+    transition: all 0.18s;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); }
+
+  footer {
+    color: #aaa;
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 10px 20px 20px;
+  }
+
+  footer a { color: var(--sky); text-decoration: none; }
+
+  /* Earth decoration */
+  .earth-icon { font-size: 1.4rem; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌍 Εκφράσεις με τη Γη</h1>
+  <p class="subtitle">Βρες τη σωστή λέξη που λείπει!</p>
+</header>
+
+<div class="scorebar">
+  <div class="score-box">
+    <div class="label">Σκορ</div>
+    <div class="value" id="score-display">0</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Ερώτηση</div>
+    <div class="value" id="q-display">1/8</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Σερί ✓</div>
+    <div class="value" id="streak-display">0</div>
+  </div>
+</div>
+
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<div id="game-area">
+  <div class="question-num" id="question-num">ΕΡΩΤΗΣΗ 1</div>
+  <div class="phrase" id="phrase-display"></div>
+  <div class="meaning-box" id="meaning-display"></div>
+  <div class="options-grid" id="options-grid"></div>
+  <div id="feedback"></div>
+  <button id="next-btn" onclick="nextQuestion()">Επόμενη ερώτηση →</button>
+</div>
+
+<div id="end-screen">
+  <div class="trophy" id="trophy-icon">🏆</div>
+  <h2 id="end-title">Μπράβο!</h2>
+  <p id="end-msg"></p>
+  <div class="final-score" id="final-score"></div>
+  <button class="restart-btn" onclick="restartGame()">🔄 Παίξε ξανά</button>
+</div>
+
+<footer>
+  Δημιουργός: <strong>Χαράλαμπος Διαμαντής</strong> |
+  <a href="https://daskalemata.weebly.com/" target="_blank">daskalemata.weebly.com</a>
+</footer>
+
+<script>
+const questions = [
+  {
+    phrase: "Στον ουρανό σε ___ και στη γη σε βρήκα.",
+    blank: "γύρευα",
+    options: ["γύρευα", "έψαχνα", "χάνω", "βρήκα"],
+    meaning: "Λέμε σε κάποιον ότι τον αναζητούσαμε παντού και τελικά τον βρήκαμε εδώ.",
+    explanation: "✅ Σωστά! «Γύρευα» σημαίνει ότι αναζητούσα κάποιον ή κάτι παντού."
+  },
+  {
+    phrase: "Κινώ ___ και ουρανό για να πετύχω αυτό που θέλω.",
+    blank: "γη",
+    options: ["γη", "θάλασσα", "βουνό", "κόσμο"],
+    meaning: "Κάνω τα πάντα, προσπαθώ πολύ σκληρά για να καταφέρω κάτι.",
+    explanation: "✅ Σωστά! «Κινώ γη και ουρανό» = κάνω τα πάντα για να πετύχω κάτι."
+  },
+  {
+    phrase: "Ντράπηκε τόσο πολύ που είπε: «Ν' ανοίξει η ___ να με καταπιεί!»",
+    blank: "γη",
+    options: ["θάλασσα", "γη", "σκοτάδι", "νύχτα"],
+    meaning: "Εκφράζουμε μεγάλη ντροπή ή αμηχανία — θέλουμε να εξαφανιστούμε.",
+    explanation: "✅ Σωστά! Η έκφραση δείχνει πολύ μεγάλη ντροπή."
+  },
+  {
+    phrase: "Άνοιξε η ___ και τον κατάπιε — χάθηκε χωρίς ίχνος.",
+    blank: "γη",
+    options: ["θάλασσα", "νύχτα", "γη", "αβύσσος"],
+    meaning: "Κάποιος εξαφανίστηκε τελείως, σαν να μην υπήρχε ποτέ.",
+    explanation: "✅ Σωστά! Λέμε ότι «η γη τον κατάπιε» όταν κάποιος χαθεί εντελώς."
+  },
+  {
+    phrase: "Χάνομαι από το ___ της γης — φεύγω για πάντα.",
+    blank: "πρόσωπο",
+    options: ["βάθος", "πρόσωπο", "μέρος", "κέντρο"],
+    meaning: "Εξαφανίζομαι, φεύγω μακριά και δεν ξαναφαίνομαι.",
+    explanation: "✅ Σωστά! «Χάνομαι από το πρόσωπο της γης» = εξαφανίζομαι τελείως."
+  },
+  {
+    phrase: "Ο εχθρός ζήτησε να δώσουν ___ και ύδωρ ως σημάδι υποταγής.",
+    blank: "γη",
+    options: ["χρυσό", "γη", "ψωμί", "αίμα"],
+    meaning: "Στην αρχαιότητα: δηλώνω ότι παραδίνομαι και υποτάσσομαι στον εχθρό.",
+    explanation: "✅ Σωστά! «Δίνω γη και ύδωρ» = αναγνωρίζω την εξουσία κάποιου, παραδίνομαι."
+  },
+  {
+    phrase: "Οι στρατιώτες άφησαν ___ γη πίσω τους — δεν έμεινε τίποτα όρθιο.",
+    blank: "καμένη",
+    options: ["σκισμένη", "καμένη", "βρεγμένη", "άγρια"],
+    meaning: "Καταστρέφω τα πάντα πριν φύγω, ώστε να μην ωφεληθεί ο αντίπαλος.",
+    explanation: "✅ Σωστά! «Καμένη γη» = καταστροφή των πάντων ώστε να μην αξιοποιηθούν."
+  },
+  {
+    phrase: "Έτρεξε τόσο γρήγορα που φαινόταν να μην ___ τη γη.",
+    blank: "πατά",
+    options: ["βλέπει", "αγγίζει", "πατά", "χαιρετά"],
+    meaning: "Κάποιος κινείται πολύ γρήγορα ή είναι ανάλαφρος, σαν να μην αγγίζει το έδαφος.",
+    explanation: "✅ Σωστά! «Δεν πατά τη γη» = κινείται ελαφρά και γρήγορα."
+  }
+];
+
+let current = 0;
+let score = 0;
+let streak = 0;
+let answered = false;
+
+function shuffle(arr) {
+  return arr.slice().sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  answered = false;
+
+  document.getElementById('question-num').textContent = `ΕΡΩΤΗΣΗ ${current + 1}`;
+  document.getElementById('q-display').textContent = `${current + 1}/${questions.length}`;
+  document.getElementById('progress-bar').style.width = `${(current / questions.length) * 100}%`;
+
+  // Build phrase with blank
+  const parts = q.phrase.split('___');
+  document.getElementById('phrase-display').innerHTML =
+    parts[0] + `<span class="blank">_ _ _ _</span>` + (parts[1] || '');
+
+  document.getElementById('meaning-display').innerHTML =
+    `<span class="tag">💡 Τι σημαίνει;</span> ${q.meaning}`;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  shuffle(q.options).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(opt, btn, q);
+    grid.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = '';
+  fb.textContent = '';
+  fb.classList.remove('show');
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function selectAnswer(chosen, btn, q) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.blank) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('feedback');
+  const phrase = document.getElementById('phrase-display');
+
+  if (chosen === q.blank) {
+    btn.classList.add('correct');
+    score += 10 + (streak >= 2 ? 5 : 0);
+    streak++;
+    fb.className = 'correct show';
+    fb.textContent = q.explanation;
+    // Fill blank
+    const parts = q.phrase.split('___');
+    phrase.innerHTML = parts[0] + `<span class="blank">${q.blank}</span>` + (parts[1] || '');
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    fb.className = 'wrong show';
+    fb.textContent = `❌ Η σωστή απάντηση είναι: «${q.blank}». ${q.explanation}`;
+    const parts = q.phrase.split('___');
+    phrase.innerHTML = parts[0] + `<span class="blank" style="color:var(--correct)">${q.blank}</span>` + (parts[1] || '');
+  }
+
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('streak-display').textContent = streak;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showEnd();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showEnd() {
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  const end = document.getElementById('end-screen');
+  end.style.display = 'block';
+
+  const pct = score / (questions.length * 10);
+  let trophy, title, msg;
+  if (pct >= 0.9) { trophy = '🏆'; title = 'Εξαιρετικά!'; msg = 'Είσαι αληθινός γνώστης της ελληνικής γλώσσας!'; }
+  else if (pct >= 0.6) { trophy = '🌟'; title = 'Πολύ καλά!'; msg = 'Τα πας θαυμάσια! Λίγη ακόμα εξάσκηση και θα τις ξέρεις όλες!'; }
+  else { trophy = '📚'; title = 'Συνέχισε!'; msg = 'Επανάλαβε το παιχνίδι και θα βελτιωθείς πολύ!'; }
+
+  document.getElementById('trophy-icon').textContent = trophy;
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-msg').textContent = msg;
+  document.getElementById('final-score').textContent = `${score} πόντοι`;
+  document.getElementById('progress-bar').style.width = '100%';
+}
+
+function restartGame() {
+  current = 0; score = 0; streak = 0; answered = false;
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('streak-display').textContent = '0';
+  document.getElementById('game-area').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('end-screen').style.display = 'none';
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
